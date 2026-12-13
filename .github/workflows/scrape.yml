@@ -1,0 +1,28 @@
+name: 電商特價自動追蹤
+on:
+  schedule:
+    - cron: '*/30 * * * *' # 每 30 分鐘自動執行
+  workflow_dispatch: # 也可在 Actions 頁面手動執行
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝 Playwright 無頭瀏覽器（雲端自動安裝，本機免裝）
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: 執行爬蟲（直連特賣頁＋比價匯流備援，更新歷史價格庫）
+        run: python scraper.py
+      - name: 寫回 data.json 與 price_history.json 並自動推送保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json price_history.json
+          git diff --cached --quiet || git commit -m "更新特價與歷史價格 $(date -u +%FT%TZ)"
+          git push
