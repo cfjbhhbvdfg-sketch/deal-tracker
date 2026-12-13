@@ -1,1 +1,10 @@
-{"updatedAt": null, "health": {"coupang": 0, "shopee": 0, "momo": 0}, "historySkus": 0, "deals": []}
+{
+ "updatedAt": "2026-12-13T14:13:51.135068+00:00",
+ "health": {
+  "coupang": 283,
+  "shopee": 290,
+  "momo": 669
+ },
+ "historySkus": 1242,
+ "deals": []
+}
