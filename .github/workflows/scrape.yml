@@ -1,7 +1,7 @@
 name: 電商特價自動追蹤
 on:
   schedule:
-    - cron: '*/30 * * * *' # 每 30 分鐘自動執行
+    - cron: '7,37 * * * *' # 每 30 分鐘自動執行
   workflow_dispatch: # 也可在 Actions 頁面手動執行
 permissions:
   contents: write
