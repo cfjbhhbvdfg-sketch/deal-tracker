@@ -81,6 +81,6 @@ document.getElementById(id).addEventListener('input',render);
 fetch('data.json').then(function(r){return r.json();}).then(function(d){
 deals=d.deals||[];health=d.health||null;historySkus=d.historySkus||0;render();
 }).catch(function(){document.getElementById('info').textContent='data.json 尚未產生，請先到 Actions 手動執行一次。';});
-<\/script>
+</script>
 </body>
 </html>
