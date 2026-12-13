@@ -6,30 +6,45 @@
 momo_14137769_單右手把），歷史抓價紀錄保存在 price_history.json，
 每輪執行後由 GitHub Actions 寫回並自動 git push；超過 30 天的紀錄自動清除。
 
-資料源（多重備援）：
-1. Playwright 無頭瀏覽器直連酷澎／蝦皮／momo 的特賣與搜尋頁
-   （雲端 IP 用一般 requests 會被防爬擋下，故用真實瀏覽器抓取）。
-2. 飛比價格 Feebee 比價匯流備援：從回傳資料提取原平台專屬商品 ID
-   （酷澎 itemId、蝦皮 itemid、momo 商品編號）與規格名稱。
-某平台直連抓到 0 筆時自動以備援資料補齊，結束時印出各平台健康度統計。
+抓取規模與節奏（單次執行不超過 2 分鐘）：
+- 五大分類共 60 組高頻消費關鍵字全掃，每組抓飛比匯流「前 2 頁」等效切片
+  （實測飛比沒有真正的分頁，?page=2 回傳與第 1 頁相同結果；故第 1 頁用
+  預設排序、第 2 頁用價格高→低排序 ?sort=rp 取得另一批商品），
+  再以 /all/ 匯流頁補齊，每關鍵字原始約 60-90 筆、去重後約 40-60 筆，
+  全輪原始掃描約 3,000-5,000 筆。
+- 6 路並行、切片之間隨機短延遲 0.3-0.8 秒防封鎖，60 組約 60-90 秒跑完。
+- Playwright 無頭瀏覽器直連三大電商特賣頁只在某平台匯流抓到 0 筆時
+  才啟動備援（平時不跑，避免拖慢執行時間），結束時印出健康度統計。
+
+冷啟動預覽模式：大部分商品歷史紀錄還不到 3 筆時，除了便宜 30% 以上的
+合格特價外，額外從三大電商各挑 20 筆（共 60 筆）最新抓到的熱門商品
+放入 data.json，標籤標記「監控中」；商品累積滿 3 筆歷史紀錄後，
+下一輪起改以歷史常見價判定，「監控中」自動隱藏，只顯示真正降價 30%+。
 """
 import html
 import json
 import os
+import random
 import re
 import statistics
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 CATALOG = {
-    "3C家電": ["AirPods", "iPhone", "Dyson 吹風機", "Nintendo Switch", "小米手環", "行動電源", "藍牙喇叭", "機械鍵盤", "PS5", "智慧手錶", "掃地機器人", "空氣清淨機"],
-    "日用百貨": ["衛生紙", "洗衣球", "洗碗精", "垃圾袋", "保鮮盒", "電動牙刷", "除濕機", "濕紙巾", "牙膏", "沐浴乳", "廚房紙巾", "收納箱"],
-    "美妝保養": ["面膜", "防曬乳", "精華液", "護手霜", "卸妝水", "口紅", "香水", "粉底液", "洗面乳", "護髮油", "眼影", "化妝水"],
-    "食品飲料": ["咖啡豆", "泡麵", "堅果", "燕麥", "氣泡水", "巧克力", "餅乾", "蜂蜜", "橄欖油", "蛋白粉", "茶包", "果醬"],
-    "服飾鞋包": ["運動鞋", "後背包", "短袖T恤", "牛仔褲", "鴨舌帽", "手錶", "太陽眼鏡", "錢包", "洋裝", "外套", "涼鞋", "皮帶"],
+    "3C家電": ["iPhone", "iPad", "AirPods", "Switch", "PS5", "藍牙耳機", "行動電源", "除濕機", "空氣清淨機", "吹風機", "掃地機器人", "電風扇", "螢幕", "滑鼠", "鍵盤", "SSD"],
+    "日用百貨": ["衛生紙", "洗衣精", "洗衣球", "濕紙巾", "牙膏", "洗髮精", "沐浴乳", "垃圾袋", "保溫瓶", "收納箱", "貓砂", "尿布"],
+    "美妝保養": ["防曬", "精華液", "化妝水", "面膜", "洗面乳", "卸妝水", "乳液", "護手霜", "口紅", "粉底液"],
+    "食品飲料": ["咖啡豆", "濾掛咖啡", "氣泡水", "無糖綠茶", "牛奶", "保久乳", "泡麵", "洋芋片", "堅果", "燕麥片", "蛋白粉", "橄欖油"],
+    "服飾鞋包": ["Nike", "Adidas", "New Balance", "運動鞋", "後背包", "行李箱", "襪子", "內褲", "外套", "帽子"],
 }
+# 每關鍵字抓取切片：第 1 頁（預設排序）、第 2 頁（價格高→低 ?sort=rp）、
+# /all/ 匯流補充頁；切片之間隨機短延遲 0.3-0.8 秒防封鎖。
+FEEBEE_SLICES = ["", "?sort=rp", "all"]
+CONCURRENCY = 6
+WATCHING_PER_PLATFORM = 20
 # 飛比 provider -> (平台代碼, 顯示名稱)
 PLATFORM = {
     "coupang": ("coupang", "酷澎 Coupang"),
@@ -38,7 +53,7 @@ PLATFORM = {
     "momoshop": ("momo", "momo 購物網"),
 }
 PLATFORM_LABEL = {"coupang": "酷澎 Coupang", "shopee": "蝦皮 Shopee", "momo": "momo 購物網"}
-BAD = re.compile(r"福利品|二手|展示品|拆封|出清|瑕疵|保護殼|保護貼|手機殼|耳機套|配件|零件|維修|代購|預購|訂金|專用|適用於|空盒|說明書|未上架|任選|多規格|規格可選")
+BAD = re.compile(r"福利品|二手|展示品|拆封|出清|瑕疵|保護殼|保護貼|手機殼|耳機套|配件|零件|維修|代購|預購|訂金|專用|適用於|空盒|說明書|未上架|任選|多規格|規格可選|贈品|加價購|加購")
 HEADERS = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", "Accept-Language": "zh-TW,zh;q=0.9"}
 NOW = datetime.now(timezone.utc)
 HISTORY_FILE = "price_history.json"
@@ -123,9 +138,10 @@ def product_id_from_url(platform, url):
 
 def make_item(platform, product_id, category, keyword, title, price, url, image):
     spec = spec_name(title)
-    if not product_id or spec is None or price < 99 or BAD.search(title):
+    if not product_id or spec is None or price < 99 or price > 300000 or price == 99999 or BAD.search(title):
         return None
     return {
+        "kwIndex": 0, "pos": 0,
         "uniqueKey": platform + "_" + product_id + "_" + spec,
         "platform": platform, "productId": product_id, "specName": spec,
         "category": category, "keyword": keyword, "title": title,
@@ -133,14 +149,7 @@ def make_item(platform, product_id, category, keyword, title, price, url, image)
     }
 
 
-def fetch_feebee(category, keyword):
-    # 備援資料源：飛比價格比價匯流，提取原平台專屬 ID 與規格名稱
-    url = "https://feebee.com.tw/s/" + urllib.parse.quote(keyword) + "/"
-    req = urllib.request.Request(url, headers=HEADERS)
-    try:
-        page = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
-    except Exception:
-        return []
+def parse_feebee(page, category, keyword):
     items = []
     for m in re.finditer(r'<a [^>]*data-provider="([^"]+)"[^>]*>', page):
         tag, provider = m.group(0), m.group(1)
@@ -167,6 +176,38 @@ def fetch_feebee(category, keyword):
         if item:
             items.append(item)
     return items
+
+
+def fetch_feebee(category, keyword, kw_index):
+    # 飛比價格比價匯流：每關鍵字抓前 2 頁等效切片＋/all/ 匯流補充頁，
+    # 切片之間隨機短延遲 0.3-0.8 秒；提取原平台專屬 ID 與規格名稱。
+    # 回傳 (去重後商品清單, 原始掃描筆數)。
+    merged = {}
+    raw = 0
+    failures = 0
+    for slice_ in FEEBEE_SLICES:
+        if slice_ != FEEBEE_SLICES[0]:
+            time.sleep(random.uniform(0.3, 0.8))
+        if slice_ == "all":
+            url = "https://feebee.com.tw/all/" + urllib.parse.quote(keyword) + "/"
+        else:
+            url = "https://feebee.com.tw/s/" + urllib.parse.quote(keyword) + "/" + slice_
+        req = urllib.request.Request(url, headers=HEADERS)
+        try:
+            page = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+        except Exception:
+            failures += 1
+            continue
+        raw += page.count('data-provider="')
+        for item in parse_feebee(page, category, keyword):
+            if item["uniqueKey"] not in merged:
+                item["kwIndex"] = kw_index
+                item["pos"] = len(merged)
+                merged[item["uniqueKey"]] = item
+    if failures == len(FEEBEE_SLICES):
+        print("關鍵字抓取失敗：", keyword)
+    time.sleep(random.uniform(0.3, 0.8))
+    return list(merged.values()), raw
 
 
 DIRECT_PAGES = {
@@ -207,8 +248,8 @@ def fetch_direct_playwright():
                 got = 0
                 for url in urls:
                     try:
-                        page.goto(url, timeout=30000, wait_until="domcontentloaded")
-                        page.wait_for_timeout(2500)
+                        page.goto(url, timeout=20000, wait_until="domcontentloaded")
+                        page.wait_for_timeout(1500)
                         content = page.content()
                     except Exception as e:
                         print("直連失敗", platform, url, type(e).__name__)
@@ -298,7 +339,54 @@ def judge(item, records):
     return None
 
 
+def pick_watching(items, qualified_keys, prior_counts):
+    # 冷啟動預覽：三大電商各挑 20 筆（共 60 筆）最新抓到的熱門商品，
+    # 依五大分類輪流挑選（各分類內依關鍵字順序與飛比熱門排序），
+    # 確保預覽卡涵蓋所有分類，篩選器每一格都測得到。
+    watching = {}
+    for platform in ("coupang", "shopee", "momo"):
+        candidates = [it for it in items
+                      if it["platform"] == platform
+                      and it["uniqueKey"] not in qualified_keys
+                      and prior_counts.get(it["uniqueKey"], 0) < 3]
+        by_category = []
+        for category in CATALOG:
+            lst = [it for it in candidates if it["category"] == category]
+            lst.sort(key=lambda it: (it["pos"], 0 if it["image"] else 1, it["kwIndex"]))
+            by_category.append(lst)
+        picked = []
+        round_no = 0
+        while len(picked) < WATCHING_PER_PLATFORM:
+            progressed = False
+            for lst in by_category:
+                if round_no < len(lst):
+                    progressed = True
+                    picked.append(lst[round_no])
+                    if len(picked) >= WATCHING_PER_PLATFORM:
+                        break
+            if not progressed:
+                break
+            round_no += 1
+        for item in picked:
+            prior = prior_counts.get(item["uniqueKey"], 0)
+            watching[item["uniqueKey"]] = {
+                "id": item["uniqueKey"], "platform": PLATFORM_LABEL[item["platform"]],
+                "category": item["category"], "keyword": item["keyword"],
+                "title": item["title"], "specName": item["specName"],
+                "price": item["price"], "refPrice": item["price"], "discountPct": 0,
+                "tag": "監控中",
+                "basis": "監控中（冷啟動預覽）：已累積 " + str(prior) +
+                         " 筆歷史紀錄（本次為第 " + str(prior + 1) +
+                         " 筆），累積滿 3 筆後改以歷史常見價判定折扣並自動隱藏",
+                "historyCount": prior + 1, "historyLow": None, "historyHigh": None,
+                "url": item["url"], "image": item["image"],
+                "discoveredAt": NOW.isoformat(), "lastSeenAt": NOW.isoformat(),
+            }
+    return watching
+
+
 def main():
+    started = time.time()
     # 載入同 SKU 歷史價格資料庫
     history = {"updatedAt": None, "items": {}}
     if os.path.exists(HISTORY_FILE):
@@ -308,34 +396,43 @@ def main():
             history = {"updatedAt": None, "items": {}}
     items_db = history.get("items", {})
 
-    # 1) Playwright 直連特賣頁；2) 飛比比價匯流備援（同時串接、互相補齊）
-    direct = fetch_direct_playwright()
-    jobs = [(c, k) for c, ks in CATALOG.items() for k in ks]
+    # 60 組關鍵字全掃：6 路並行，每組抓飛比前 2 頁等效切片＋匯流補充頁，
+    # 隨機短延遲 0.3-0.8 秒，約 60-90 秒跑完。
+    jobs = [(c, k, i) for i, (c, k) in enumerate(
+        (c, k) for c, ks in CATALOG.items() for k in ks)]
     aggregated = []
-    with ThreadPoolExecutor(6) as ex:
-        for result in ex.map(lambda j: fetch_feebee(*j), jobs):
-            aggregated.extend(result)
+    raw_scanned = 0
+    with ThreadPoolExecutor(CONCURRENCY) as ex:
+        for items, raw in ex.map(lambda j: fetch_feebee(*j), jobs):
+            aggregated.extend(items)
+            raw_scanned += raw
 
     merged = {}
     for item in aggregated:
         merged.setdefault(item["uniqueKey"], item)
-    direct_counts = {"coupang": 0, "shopee": 0, "momo": 0}
-    for item in direct:
-        merged[item["uniqueKey"]] = item  # 直連資料優先
-        direct_counts[item["platform"]] += 1
     counts = {"coupang": 0, "shopee": 0, "momo": 0}
     for item in merged.values():
         counts[item["platform"]] += 1
-    for platform in counts:
-        if direct_counts[platform] == 0:
-            print(PLATFORM_LABEL[platform], "直連 0 筆，已自動切換備援（飛比匯流）補齊", counts[platform], "筆")
+
+    # 某平台匯流抓到 0 筆時，才啟動 Playwright 直連備援補齊
+    # （平時不跑直連，確保單次執行不超過 2 分鐘）。
+    if 0 in counts.values():
+        for platform in counts:
+            if counts[platform] == 0:
+                print(PLATFORM_LABEL[platform], "匯流 0 筆，啟動 Playwright 直連備援")
+        for item in fetch_direct_playwright():
+            if item["uniqueKey"] not in merged:
+                merged[item["uniqueKey"]] = item
+                counts[item["platform"]] += 1
 
     deals = {}
+    prior_counts = {}
     cutoff30 = NOW - timedelta(days=30)
     for key, item in merged.items():
         entry = items_db.get(key, {"records": []})
         records = [r for r in entry.get("records", [])
                    if datetime.fromisoformat(r["t"]) >= cutoff30]
+        prior_counts[key] = len(records)
         verdict = judge(item, records)
         # 寫回歷史庫：append 本次抓價、修剪超過 30 天紀錄、重算統計
         records.append({"t": NOW.isoformat(), "price": item["price"]})
@@ -360,11 +457,20 @@ def main():
                 **verdict,
             }
 
+    # 冷啟動預覽模式：大部分商品歷史紀錄還不到 3 筆時，額外挑 60 筆「監控中」
+    immature = sum(1 for n in prior_counts.values() if n < 3)
+    cold_start = bool(merged) and immature / len(merged) > 0.5
+    watching = pick_watching(list(merged.values()), set(deals), prior_counts) if cold_start else {}
+    for key, card in watching.items():
+        if key not in deals:
+            deals[key] = card
+
     # 容量控制：30 天未再出現的 SKU 整筆清除，避免 price_history.json 肥大
     items_db = {k: v for k, v in items_db.items()
                 if datetime.fromisoformat(v.get("lastSeenAt", NOW.isoformat())) >= cutoff30}
 
-    # 合併舊上榜商品：3 天內發現且本輪未出現者保留（本輪出現但不合格者已移除）
+    # 合併舊上榜商品：3 天內發現且本輪未出現的合格特價保留；
+    # 舊「監控中」不保留（冷啟動結束或未再被挑中即自動隱藏）。
     old = []
     if os.path.exists("data.json"):
         try:
@@ -379,15 +485,22 @@ def main():
             continue
         if d["id"] in deals:
             deals[d["id"]]["discoveredAt"] = d.get("discoveredAt", deals[d["id"]]["discoveredAt"])
-        elif d["id"] not in merged and seen >= cutoff3:
+        elif d.get("tag") != "監控中" and d["id"] not in merged and seen >= cutoff3:
             deals[d["id"]] = d
 
+    elapsed = round(time.time() - started)
     history = {"updatedAt": NOW.isoformat(), "items": items_db}
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=1)
+    qualified_count = sum(1 for d in deals.values() if d["tag"] != "監控中")
     out = {
         "updatedAt": NOW.isoformat(),
         "health": counts,
+        "rawScanned": raw_scanned,
+        "scannedUnique": len(merged),
+        "elapsedSec": elapsed,
+        "coldStart": cold_start,
+        "watching": len(watching),
         "historySkus": len(items_db),
         "deals": sorted(deals.values(), key=lambda d: d["discoveredAt"], reverse=True),
     }
@@ -397,7 +510,11 @@ def main():
     # 執行健康度檢查 Log
     print("成功寫入歷史庫：酷澎", counts["coupang"], "筆、蝦皮", counts["shopee"],
           "筆、momo", counts["momo"], "筆")
-    print("歷史庫共", len(items_db), "個 SKU；本輪合格特價", len(out["deals"]), "筆")
+    print("原始掃描", raw_scanned, "筆，去重後寫入", len(merged),
+          "筆；歷史庫共", len(items_db), "個 SKU")
+    print("本輪合格特價", qualified_count, "筆；冷啟動預覽",
+          "開啟，監控中 " + str(len(watching)) + " 筆" if cold_start else "已結束（監控中自動隱藏）")
+    print("執行時間", elapsed, "秒")
 
 
 if __name__ == "__main__":
