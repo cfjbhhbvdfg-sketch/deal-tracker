@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電商打折追蹤</title>
+<style>
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#10131c;color:#f4f6fb;margin:0;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.toolbar select,.toolbar input{background:#1a1f2e;color:#f4f6fb;border:1px solid #333c55;border-radius:10px;padding:9px 10px;font-size:14px}
+.quick button{background:#1a1f2e;color:#f4f6fb;border:1px solid #333c55;border-radius:999px;padding:8px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#1a1f2e;border:1px solid #2a324a;border-radius:16px;overflow:hidden}
+.card img{width:100%;height:180px;object-fit:cover;background:#fff}
+.body{padding:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.suspect{background:#ff2e4d;color:#fff}.low{background:#7c3aed;color:#fff}.half{background:#ffb020;color:#201400}.value{background:#2ee6a8;color:#04241a}
+.price{font-size:24px;font-weight:900;color:#ff2e4d}
+.ref{color:#9aa3b8;text-decoration:line-through;margin-left:8px}
+.meta{color:#9aa3b8;font-size:12px;margin-top:6px;line-height:1.6}
+a.buy{display:block;text-align:center;background:#ff2e4d;color:#fff;text-decoration:none;font-weight:800;padding:11px;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>電商打折追蹤</h1>
+<div class="toolbar">
+<select id="tag"><option value="">全部標籤</option><option>疑似標錯價</option><option>歷史新低</option><option>對折破盤</option><option>超值特價</option></select>
+<select id="platform"><option value="">全部平台</option><option>酷澎 Coupang</option><option>蝦皮 Shopee</option><option>momo 購物網</option></select>
+<select id="category"><option value="">全部種類</option><option>3C家電</option><option>日用百貨</option><option>美妝保養</option><option>食品飲料</option><option>服飾鞋包</option></select>
+<input id="min" type="number" placeholder="最低價格" style="width:100px">
+<input id="max" type="number" placeholder="最高價格" style="width:100px">
+<span class="quick">
+<button onclick="quick(0,500)">500 元以下</button>
+<button onclick="quick(500,2000)">500~2000 元</button>
+<button onclick="quick(2000,'')">2000 元以上</button>
+</span>
+<select id="sort"><option value="new">發現時間（最新優先）</option><option value="off">折扣幅度（便宜最多優先）</option><option value="price">價格（由低到高）</option></select>
+</div>
+<div id="info" class="meta"></div>
+<div class="grid" id="grid"></div>
+<script>
+var deals = [], health = null, historySkus = 0;
+function quick(a,b){document.getElementById('min').value=a;document.getElementById('max').value=b;render();}
+function cls(tag){return tag==='疑似標錯價'?'suspect':tag==='歷史新低'?'low':tag==='對折破盤'?'half':'value';}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function safeUrl(v){try{var u=new URL(String(v||''));return (u.protocol==='https:'||u.protocol==='http:')?u.href:'';}catch(e){return '';}}
+function render(){
+var tag=document.getElementById('tag').value, pf=document.getElementById('platform').value,
+cat=document.getElementById('category').value,
+min=Number(document.getElementById('min').value)||0,
+max=Number(document.getElementById('max').value)||Infinity,
+sort=document.getElementById('sort').value;
+var list=deals.filter(function(d){
+return (!tag||d.tag===tag)&&(!pf||d.platform===pf)&&(!cat||d.category===cat)&&d.price>=min&&d.price<=max;
+});
+list.sort(function(a,b){
+if(sort==='off')return b.discountPct-a.discountPct;
+if(sort==='price')return a.price-b.price;
+return new Date(b.discoveredAt)-new Date(a.discoveredAt);
+});
+var info='共 '+list.length+' 筆特價（同 SKU 歷史價格縱向比對判定）';
+if(health)info+='｜上輪寫入歷史庫：酷澎 '+health.coupang+' 筆、蝦皮 '+health.shopee+' 筆、momo '+health.momo+' 筆';
+if(historySkus)info+='｜歷史庫共 '+historySkus+' 個 SKU';
+document.getElementById('info').textContent=info;
+document.getElementById('grid').innerHTML=list.map(function(d){
+var img=safeUrl(d.image), link=safeUrl(d.url);
+var hist=(d.historyLow!=null)?'歷史最低 NT$'+Number(d.historyLow).toLocaleString()+'｜歷史最高 NT$'+Number(d.historyHigh).toLocaleString()+'<br>':'';
+return '<div class="card">'+(img?'<img src="'+esc(img)+'" alt="">':'')+
+'<div class="body"><span class="badge '+cls(d.tag)+'">'+esc(d.tag)+' 省 '+Number(d.discountPct)+'%</span> '+
+'<span class="badge" style="background:#333c55;color:#fff">'+esc(d.platform)+'</span>'+
+'<div style="margin:8px 0;font-weight:700">'+esc(d.title)+'</div>'+
+'<span class="price">NT$'+Number(d.price).toLocaleString()+'</span><span class="ref">NT$'+Number(d.refPrice).toLocaleString()+'</span>'+
+'<div class="meta">'+esc(d.category)+'｜規格：'+esc(d.specName||'標準規格')+'<br>'+esc(d.basis)+'<br>'+hist+'發現於 '+esc(new Date(d.discoveredAt).toLocaleString('zh-TW'))+'</div>'+
+(link?'<a class="buy" href="'+esc(link)+'" target="_blank" rel="noopener">前往搶購</a>':'')+'</div></div>';
+}).join('')||'<p>目前沒有符合條件的特價。歷史價格累積中，商品跌破自己的歷史常見價三成以上才會上榜，下一輪掃描後再來看看。</p>';
+}
+['tag','platform','category','min','max','sort'].forEach(function(id){
+document.getElementById(id).addEventListener('input',render);
+});
+fetch('data.json').then(function(r){return r.json();}).then(function(d){
+deals=d.deals||[];health=d.health||null;historySkus=d.historySkus||0;render();
+}).catch(function(){document.getElementById('info').textContent='data.json 尚未產生，請先到 Actions 手動執行一次。';});
+<\/script>
+</body>
+</html>
