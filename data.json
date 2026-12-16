@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-16T14:11:37.207429+00:00",
+ "updatedAt": "2026-12-16T22:19:15.274843+00:00",
  "health": {
-  "coupang": 569,
-  "shopee": 679,
-  "momo": 856
+  "coupang": 540,
+  "shopee": 690,
+  "momo": 862
  },
  "rawScanned": 5760,
- "scannedUnique": 2104,
- "elapsedSec": 65,
+ "scannedUnique": 2092,
+ "elapsedSec": 58,
  "coldStart": false,
  "watching": 0,
- "historySkus": 3936,
+ "historySkus": 4007,
  "deals": [
   {
    "id": "coupang_755250444943368_2瓶",
@@ -23,13 +23,13 @@
    "url": "https://www.tw.coupang.com/products/492199582007301?itemId=755250444943368&vendorItemId=755250440814642",
    "image": "http://img1a.coupangcdn.com/image/retail/images/spacecraft_result_d4e42745-a08b-4201-8a5c-5bf1ae6169a46273892685621898703.png",
    "discoveredAt": "2026-12-16T14:11:37.207429+00:00",
-   "lastSeenAt": "2026-12-16T14:11:37.207429+00:00",
-   "refPrice": 1811,
-   "discountPct": 74,
-   "tag": "疑似標錯價",
-   "basis": "基準價：前一次追蹤紀錄 NT$1,811，單次暴跌 74%（已累積 6 筆追蹤紀錄）",
-   "historyCount": 6,
-   "historyLow": 900,
+   "lastSeenAt": "2026-12-16T22:19:15.274843+00:00",
+   "refPrice": 900,
+   "discountPct": 47,
+   "tag": "超值特價",
+   "basis": "基準價：近 30 天歷史常見價 NT$900（已累積 7 筆追蹤紀錄）・折扣以近 7 天常見價 NT$900 計算",
+   "historyCount": 7,
+   "historyLow": 473,
    "historyHigh": 1811
   },
   {
@@ -43,12 +43,12 @@
    "url": "https://shopee.tw/product/37004157/8045869488",
    "image": "https://cf.shopee.tw/file/tw-11134207-7r98z-lwfi7afyym28c0",
    "discoveredAt": "2026-12-16T02:54:25.603438+00:00",
-   "lastSeenAt": "2026-12-16T14:11:37.207429+00:00",
+   "lastSeenAt": "2026-12-16T22:19:15.274843+00:00",
    "refPrice": 1150,
    "discountPct": 45,
    "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$1,150（已累積 5 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,150 計算",
-   "historyCount": 5,
+   "basis": "基準價：近 30 天歷史常見價 NT$1,150（已累積 6 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,150 計算",
+   "historyCount": 6,
    "historyLow": 630,
    "historyHigh": 1220
   },
@@ -63,13 +63,13 @@
    "url": "https://shopee.tw/product/112269522/24558671438",
    "image": "https://cf.shopee.tw/file/tw-11134207-81zto-mf2e9le99kb132",
    "discoveredAt": "2026-12-16T02:54:25.603438+00:00",
-   "lastSeenAt": "2026-12-16T02:54:25.603438+00:00",
+   "lastSeenAt": "2026-12-16T22:19:15.274843+00:00",
    "refPrice": 1590,
    "discountPct": 38,
-   "tag": "歷史新低",
-   "basis": "基準價：近 30 天歷史常見價（已累積 4 筆追蹤紀錄）・低於歷史最低 NT$1,590",
-   "historyCount": 4,
-   "historyLow": 1590,
+   "tag": "超值特價",
+   "basis": "基準價：近 30 天歷史常見價 NT$1,590（已累積 5 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,590 計算",
+   "historyCount": 5,
+   "historyLow": 990,
    "historyHigh": 1590
   }
  ]
