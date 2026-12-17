@@ -1,37 +1,17 @@
 {
- "updatedAt": "2026-12-17T20:28:21.619756+00:00",
+ "updatedAt": "2026-12-17T23:48:45.781002+00:00",
  "health": {
-  "coupang": 639,
-  "shopee": 705,
-  "momo": 927
+  "coupang": 630,
+  "shopee": 703,
+  "momo": 925
  },
  "rawScanned": 5760,
- "scannedUnique": 2271,
- "elapsedSec": 54,
+ "scannedUnique": 2258,
+ "elapsedSec": 68,
  "coldStart": false,
  "watching": 0,
- "historySkus": 4622,
+ "historySkus": 4651,
  "deals": [
-  {
-   "id": "coupang_270767191195652_48瓶",
-   "platform": "酷澎 Coupang",
-   "category": "食品飲料",
-   "keyword": "氣泡水",
-   "title": "TAISUN 泰山 Cheers BEE 蜂蜜氣泡水 590ml 48瓶",
-   "specName": "48瓶",
-   "price": 555,
-   "url": "https://www.tw.coupang.com/products/182012627369988?itemId=270767191195652&vendorItemId=270766247493636",
-   "image": "http://img1a.coupangcdn.com/image/retail/images/118214427960229-d664bb6f-a786-4f01-9f1d-7cfce4eead57.jpg",
-   "discoveredAt": "2026-12-17T09:36:39.139438+00:00",
-   "lastSeenAt": "2026-12-17T20:28:21.619756+00:00",
-   "refPrice": 908,
-   "discountPct": 39,
-   "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$908（已累積 6 筆追蹤紀錄）・折扣以近 7 天常見價 NT$908 計算",
-   "historyCount": 6,
-   "historyLow": 555,
-   "historyHigh": 908
-  },
   {
    "id": "shopee_8045869488_標準規格",
    "platform": "蝦皮 Shopee",
