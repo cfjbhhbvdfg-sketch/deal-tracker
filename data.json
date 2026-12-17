@@ -1,37 +1,17 @@
 {
- "updatedAt": "2026-12-16T22:19:15.274843+00:00",
+ "updatedAt": "2026-12-17T02:44:53.876451+00:00",
  "health": {
-  "coupang": 540,
-  "shopee": 690,
-  "momo": 862
+  "coupang": 544,
+  "shopee": 683,
+  "momo": 844
  },
  "rawScanned": 5760,
- "scannedUnique": 2092,
- "elapsedSec": 58,
+ "scannedUnique": 2071,
+ "elapsedSec": 74,
  "coldStart": false,
  "watching": 0,
- "historySkus": 4007,
+ "historySkus": 4102,
  "deals": [
-  {
-   "id": "coupang_755250444943368_2瓶",
-   "platform": "酷澎 Coupang",
-   "category": "美妝保養",
-   "keyword": "精華液",
-   "title": "BELDORA 蓓朵娜 永恆時光全效精華液 30ml 2瓶",
-   "specName": "2瓶",
-   "price": 473,
-   "url": "https://www.tw.coupang.com/products/492199582007301?itemId=755250444943368&vendorItemId=755250440814642",
-   "image": "http://img1a.coupangcdn.com/image/retail/images/spacecraft_result_d4e42745-a08b-4201-8a5c-5bf1ae6169a46273892685621898703.png",
-   "discoveredAt": "2026-12-16T14:11:37.207429+00:00",
-   "lastSeenAt": "2026-12-16T22:19:15.274843+00:00",
-   "refPrice": 900,
-   "discountPct": 47,
-   "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$900（已累積 7 筆追蹤紀錄）・折扣以近 7 天常見價 NT$900 計算",
-   "historyCount": 7,
-   "historyLow": 473,
-   "historyHigh": 1811
-  },
   {
    "id": "shopee_8045869488_標準規格",
    "platform": "蝦皮 Shopee",
