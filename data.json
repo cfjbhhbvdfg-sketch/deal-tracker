@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-20T02:16:33.635929+00:00",
+ "updatedAt": "2026-12-20T08:41:40.606620+00:00",
  "health": {
-  "coupang": 560,
-  "shopee": 739,
-  "momo": 807
+  "coupang": 575,
+  "shopee": 744,
+  "momo": 797
  },
  "rawScanned": 5760,
- "scannedUnique": 2106,
- "elapsedSec": 65,
+ "scannedUnique": 2116,
+ "elapsedSec": 61,
  "coldStart": false,
  "watching": 0,
- "historySkus": 5821,
+ "historySkus": 5886,
  "deals": [
   {
    "id": "shopee_46212595117_標準規格",
@@ -23,12 +23,12 @@
    "url": "https://shopee.tw/product/59736464/46212595117",
    "image": "https://cf.shopee.tw/file/tw-11134211-820l9-mwrpgztags1zc8",
    "discoveredAt": "2026-12-20T02:16:33.635929+00:00",
-   "lastSeenAt": "2026-12-20T02:16:33.635929+00:00",
+   "lastSeenAt": "2026-12-20T08:41:40.606620+00:00",
    "refPrice": 1999,
    "discountPct": 35,
    "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$1,999（已累積 23 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,999 計算",
-   "historyCount": 23,
+   "basis": "基準價：近 30 天歷史常見價 NT$1,999（已累積 24 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,999 計算",
+   "historyCount": 24,
    "historyLow": 1290,
    "historyHigh": 1999
   },
@@ -43,13 +43,13 @@
    "url": "https://shopee.tw/product/1044801206/44319980095",
    "image": "https://cf.shopee.tw/file/tw-11134207-81zth-metr3v9eul1cfb",
    "discoveredAt": "2026-12-20T02:16:33.635929+00:00",
-   "lastSeenAt": "2026-12-20T02:16:33.635929+00:00",
+   "lastSeenAt": "2026-12-20T08:41:40.606620+00:00",
    "refPrice": 720,
    "discountPct": 33,
-   "tag": "歷史新低",
-   "basis": "基準價：近 30 天歷史常見價（已累積 15 筆追蹤紀錄）・低於歷史最低 NT$720",
-   "historyCount": 15,
-   "historyLow": 720,
+   "tag": "超值特價",
+   "basis": "基準價：近 30 天歷史常見價 NT$720（已累積 16 筆追蹤紀錄）・折扣以近 7 天常見價 NT$720 計算",
+   "historyCount": 16,
+   "historyLow": 480,
    "historyHigh": 720
   },
   {
@@ -103,12 +103,12 @@
    "url": "https://www.momoshop.com.tw/product/13456463",
    "image": "https://i1.momoshop.com.tw/1733985291/goodsimg/0013/456/463/13456463_R.jpg",
    "discoveredAt": "2026-12-19T05:40:17.476537+00:00",
-   "lastSeenAt": "2026-12-20T02:16:33.635929+00:00",
+   "lastSeenAt": "2026-12-20T08:41:40.606620+00:00",
    "refPrice": 1599,
    "discountPct": 38,
    "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$1,599（已累積 23 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,599 計算",
-   "historyCount": 23,
+   "basis": "基準價：近 30 天歷史常見價 NT$1,599（已累積 24 筆追蹤紀錄）・折扣以近 7 天常見價 NT$1,599 計算",
+   "historyCount": 24,
    "historyLow": 999,
    "historyHigh": 1599
   }
