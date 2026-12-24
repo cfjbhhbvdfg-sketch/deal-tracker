@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-23T21:29:12.756683+00:00",
+ "updatedAt": "2026-12-24T01:46:49.165259+00:00",
  "health": {
-  "coupang": 589,
-  "shopee": 763,
-  "momo": 848
+  "coupang": 595,
+  "shopee": 768,
+  "momo": 857
  },
  "rawScanned": 5760,
- "scannedUnique": 2200,
- "elapsedSec": 62,
+ "scannedUnique": 2220,
+ "elapsedSec": 58,
  "coldStart": false,
  "watching": 0,
- "historySkus": 6843,
+ "historySkus": 6879,
  "deals": [
   {
    "id": "coupang_574837491679232_1個",
@@ -83,12 +83,12 @@
    "url": "https://www.tw.coupang.com/products/703843348136010?itemId=704924081848368&vendorItemId=704924081864730",
    "image": "http://img1a.coupangcdn.com/image/retail/images/spacecraft_result_d19daed4-82b3-47f1-ae46-edf2ff1d243e10558094217271364905.png",
    "discoveredAt": "2026-12-22T07:55:34.757716+00:00",
-   "lastSeenAt": "2026-12-23T21:29:12.756683+00:00",
+   "lastSeenAt": "2026-12-24T01:46:49.165259+00:00",
    "refPrice": 9620,
    "discountPct": 43,
    "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$9,620（已累積 37 筆追蹤紀錄）・折扣以近 7 天常見價 NT$9,620 計算",
-   "historyCount": 37,
+   "basis": "基準價：近 30 天歷史常見價 NT$9,620（已累積 38 筆追蹤紀錄）・折扣以近 7 天常見價 NT$9,620 計算",
+   "historyCount": 38,
    "historyLow": 5407,
    "historyHigh": 9620
   },
@@ -103,12 +103,12 @@
    "url": "https://www.tw.coupang.com/products/703843348136010?itemId=704923968602154&vendorItemId=704923968487448",
    "image": "http://img1a.coupangcdn.com/image/retail/images/spacecraft_result_fac8d2ab-ac5a-4260-8326-756f40b5a4f37769525951061428832.png",
    "discoveredAt": "2026-12-22T07:55:34.757716+00:00",
-   "lastSeenAt": "2026-12-23T21:29:12.756683+00:00",
+   "lastSeenAt": "2026-12-24T01:46:49.165259+00:00",
    "refPrice": 7190,
    "discountPct": 43,
    "tag": "超值特價",
-   "basis": "基準價：近 30 天歷史常見價 NT$7,190（已累積 37 筆追蹤紀錄）・折扣以近 7 天常見價 NT$7,190 計算",
-   "historyCount": 37,
+   "basis": "基準價：近 30 天歷史常見價 NT$7,190（已累積 38 筆追蹤紀錄）・折扣以近 7 天常見價 NT$7,190 計算",
+   "historyCount": 38,
    "historyLow": 4030,
    "historyHigh": 7190
   },
